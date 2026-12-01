@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b1d">
+<title>Shape Shifter: Crystal Quest — Enhanced Edition</title>
+<style>
+:root{color-scheme:dark;--cyan:#65f3ff;--pink:#ff6bd6;--glass:rgba(13,20,48,.82)}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b1d;color:#f7f8ff;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;touch-action:pan-y}
+body{display:grid;place-items:center;padding:clamp(4px,1.5vw,16px);background:radial-gradient(ellipse at 50% 0%,#1d2450 0,#0b1028 42%,#050713 100%)}
+.game-shell{width:min(1120px,100%);position:relative;filter:drop-shadow(0 22px 55px #0009)}
+canvas{width:100%;height:auto;display:block;aspect-ratio:16/10;border:1px solid #7185c7;border-radius:18px;background:#0b1430;box-shadow:inset 0 0 50px #8deeff18;touch-action:none}
+.hud{position:absolute;inset:12px 14px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-group{display:flex;gap:7px;flex-wrap:wrap}.pill{background:var(--glass);border:1px solid #8da8e866;border-radius:999px;padding:7px 11px;font-size:clamp(9px,1.2vw,13px);font-weight:800;letter-spacing:.04em;backdrop-filter:blur(10px);box-shadow:0 4px 18px #0003}
+.hud-right{display:flex;gap:7px;pointer-events:auto}.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid #a6c4ff88;background:#111b3ddd;color:white;font-size:17px;cursor:pointer}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#070c20d9,#111b36d9);backdrop-filter:blur(8px)}
+.panel{width:min(620px,94%);max-height:94%;overflow:auto;text-align:center;padding:clamp(16px,3vw,30px);border:1px solid #90aaff77;border-radius:24px;background:linear-gradient(145deg,#18244bea,#0a1029f2);box-shadow:0 20px 70px #0008,inset 0 1px #fff2}
+.logo{font-size:clamp(27px,5.5vw,54px);line-height:1;font-weight:1000;letter-spacing:.04em;text-shadow:0 0 18px #63e9ff88,0 5px #25316b}
+.logo span{color:var(--cyan)}.subtitle{margin:10px 0 18px;color:#c4d2ff;letter-spacing:.22em;font-size:clamp(10px,1.5vw,14px);font-weight:800}
+.description{color:#d7defd;font-size:14px;line-height:1.55;max-width:480px;margin:0 auto 18px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{border:1px solid #a8c8ff88;border-radius:13px;padding:12px 19px;color:white;background:#273967;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 #111c3d;transition:transform .12s,filter .12s}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #111c3d}.btn.primary{background:linear-gradient(110deg,#087f9d,#5551b8 65%,#a83b91);border-color:#a5faff}.btn.alt{background:#202b4b}.small{font-size:11px;color:#aebde9;margin-top:15px;line-height:1.6}
+.character-grid,.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.choice{padding:10px 5px;border-radius:12px;background:#111b39;border:1px solid #7186bf66;color:#fff;cursor:pointer;font-size:12px;font-weight:800}.choice.selected{border-color:var(--cyan);box-shadow:0 0 0 2px #65f3ff33;background:#183c57}.choice b{display:block;font-size:22px;margin-bottom:4px}.choice:disabled{opacity:.35;cursor:not-allowed}
+.level-grid{grid-template-columns:repeat(4,1fr)}.level-choice{padding:9px 4px}.level-choice b{font-size:11px}
+.mobile-controls{display:none;position:absolute;inset:auto 10px 10px;justify-content:space-between;align-items:end;pointer-events:none;gap:10px}
+.pad,.mobile-actions{display:flex;gap:7px;pointer-events:auto}.control{width:clamp(42px,11vw,58px);height:clamp(42px,11vw,58px);border-radius:16px;border:1px solid #c2d8ff99;background:#142348cc;color:white;font-size:20px;font-weight:900;box-shadow:0 4px 15px #0005;touch-action:none;user-select:none}
+.control.action{font-size:11px;width:clamp(46px,12vw,62px);height:clamp(46px,12vw,62px);background:#3a286bcc;border-color:#ff9ae7}
+.toast{position:absolute;left:50%;top:72px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#101a3ddd;border:1px solid #9bcaff88;font-size:12px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+@media(max-width:700px){body{padding:3px}.game-shell{width:100%}canvas{border-radius:12px}.hud{inset:7px 7px auto}.pill{padding:5px 8px}.icon-btn{width:31px;height:31px}.mobile-controls{display:flex}.overlay{border-radius:12px}.panel{padding:14px}.description{font-size:12px}.small{font-size:10px}}
+@media(max-height:560px) and (orientation:landscape){body{padding:2px}.game-shell{width:min(100vw,calc((100vh - 4px)*1.6))}.mobile-controls{inset:auto 8px 6px}.control{width:42px;height:42px}.panel{padding:10px}.logo{font-size:28px}.subtitle{margin:5px}.description{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="game-shell">
+<canvas id="game" width="960" height="600" aria-label="Shape Shifter Crystal Quest game"></canvas>
+<div class="hud" id="hud" hidden>
+ <div class="hud-group"><div class="pill" id="worldLabel">WORLD 1</div><div class="pill" id="crystalLabel">◇ 0 / 10</div><div class="pill" id="lifeLabel">♥ ♥ ♥</div></div>
+ <div class="hud-right"><div class="pill" id="formLabel">HUMAN</div><button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♫</button><button class="icon-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="mobile-controls" id="mobileControls" hidden>
+ <div class="pad"><button class="control" data-hold="left">◀</button><button class="control" data-hold="right">▶</button></div>
+ <div class="mobile-actions"><button class="control action" data-hold="jump">JUMP</button><button class="control action" data-action="power">POWER</button><button class="control action" data-action="shift">SHIFT</button></div>
+</div>
+<div class="overlay" id="overlay">
+ <section class="panel" id="panel">
+  <div class="logo"><span>SHAPE</span> SHIFTER</div><div class="subtitle">CRYSTAL QUEST · ENHANCED EDITION</div>
+  <p class="description">A world-fracturing adventure. Shift your form, master elemental powers and restore the crystal cores across vibrant new realms.</p>
+  <div class="actions"><button class="btn primary" id="playBtn">START ADVENTURE</button><button class="btn alt" id="howBtn">HOW TO PLAY</button></div>
+  <div class="small">4 playable forms · 8 worlds · 4 special powers<br>Keyboard, touch and gamepad-friendly controls</div>
+ </section>
+</div>
+</div>
+<script>
+(()=> {
+'use strict';
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),W=960,H=600;
+const $=s=>document.querySelector(s);
+const overlay=$('#overlay'),panel=$('#panel'),hud=$('#hud'),mobile=$('#mobileControls');
+const worlds=[
+ {name:'EMERALD WILDS',sky:['#102d43','#1a725f'],ground:'#23634f',accent:'#7bffc0',hazard:'#ff627d',type:'forest'},
+ {name:'AZURE CAVERNS',sky:['#11143e','#51469c'],ground:'#393b78',accent:'#a8a1ff',hazard:'#ff7cae',type:'cave'},
+ {name:'SUNFIRE DESERT',sky:['#51233b','#e77a46'],ground:'#9a503e',accent:'#ffd17d',hazard:'#ff4967',type:'desert'},
+ {name:'FROSTFALL',sky:['#12334c','#7cb9d0'],ground:'#527e9a',accent:'#d9ffff',hazard:'#ff638b',type:'ice'},
+ {name:'SKY TEMPLE',sky:['#243d73','#7e8ce0'],ground:'#58649c',accent:'#fff0a8',hazard:'#ff6baf',type:'sky'},
+ {name:'SHADOW MARSH',sky:['#101f31','#356b60'],ground:'#31534d',accent:'#a4ffc7',hazard:'#ff5e82',type:'marsh'},
+ {name:'MECHA CORE',sky:['#271b4b','#a13e75'],ground:'#514067',accent:'#ff9cdd',hazard:'#ff624e',type:'tech'},
+ {name:'COSMIC HEART',sky:['#080d30','#4d368e'],ground:'#34336c',accent:'#c3baff',hazard:'#ff7bcb',type:'cosmos'}
+];
+const forms={
+ Human:{icon:'🧑',color:'#61d9ff',speed:4.4,jump:11,desc:'Balanced movement · double jump'},
+ Bird:{icon:'🪽',color:'#ffd166',speed:5.1,jump:8,desc:'Glide through the air'},
+ Fish:{icon:'🐟',color:'#55f0c2',speed:4.1,jump:8,desc:'Fast swimming · water boost'},
+ Rock:{icon:'🪨',color:'#c5cbd9',speed:3.1,jump:10,desc:'Heavy armor · resists damage'}
+};
+const powers={Human:'NOVA DASH',Bird:'WIND BURST',Fish:'TIDAL SURGE',Rock:'STONE GUARD'};
+let state='menu',world=0,form='Human',unlocked=new Set(['Human','Bird','Fish','Rock']),keys={},touch={},player,platforms=[],crystals=[],hazards=[],particles=[],decor=[],score=0,lives=3,levelCrystals=0,levelTarget=10,cam=0,tick=0,toastTimer=0,powerTimer=0,invuln=0,levelDone=false,soundOn=true,audio=null,best=0;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function audioInit(){if(!soundOn)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function tone(freq=440,dur=.12,type='sine',vol=.045,slide=0){if(!soundOn)return;audioInit();if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function sfx(name){if(name==='collect'){tone(660,.09,'sine',.05,260);setTimeout(()=>tone(990,.12,'sine',.035,120),55)}if(name==='jump')tone(250,.13,'triangle',.04,180);if(name==='power'){tone(180,.22,'sawtooth',.045,600);setTimeout(()=>tone(580,.2,'sine',.04,250),80)}if(name==='hurt')tone(130,.28,'square',.04,-70);if(name==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'sine',.04),i*110))}}
+let musicTimer=null,musicStep=0;
+function music(){if(!soundOn||state!=='playing'){musicTimer=setTimeout(music,400);return}const notes=[196,247,294,370,294,247,220,294];tone(notes[musicStep++%notes.length],.28,'sine',.012);musicTimer=setTimeout(music,310)}
+function say(t){const el=$('#toast');el.textContent=t;el.classList.add('show');toastTimer=90}
+function particle(x,y,color,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=rand(1,5);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(18,38),max:38,color,size:rand(2,5)})}}
+function buildLevel(){
+ platforms=[{x:0,y:530,w:390,h:70},{x:450,y:530,w:360,h:70},{x:870,y:530,w:410,h:70},{x:1340,y:530,w:440,h:70},{x:1840,y:530,w:450,h:70},{x:2360,y:530,w:450,h:70},{x:2880,y:530,w:470,h:70},{x:3420,y:530,w:500,h:70}];
+ for(let i=0;i<19;i++){let x=180+i*190,y=rand(300,445);platforms.push({x,y,w:rand(95,155),h:18})}
+ crystals=[];for(let i=0;i<levelTarget;i++){let x=rand(170,3740),y=rand(210,470);crystals.push({x,y,phase:rand(0,6),got:false})}
+ hazards=[];for(let i=0;i<7+world;i++)hazards.push({x:rand(300,3650),y:rand(270,500),base:rand(250,500),phase:rand(0,6),r:rand(11,17),dead:false});
+ decor=[];for(let i=0;i<85;i++)decor.push({x:rand(0,3900),y:rand(70,520),r:rand(1,3),a:rand(.1,.65)});
+ player={x:70,y:470,vx:0,vy:0,ground:false,jumps:0,face:1,shield:0};
+ cam=0;levelCrystals=0;levelDone=false;powerTimer=0;invuln=0;
+}
+function startGame(){audioInit();score=0;lives=3;world=0;form='Human';unlocked=new Set(['Human','Bird','Fish','Rock']);buildLevel();state='playing';overlay.hidden=true;hud.hidden=false;mobile.hidden=false;updateHud();say('Collect the crystals and reach the portal!');}
+function updateHud(){$('#worldLabel').textContent=`WORLD ${world+1} · ${worlds[world].name}`;$('#crystalLabel').textContent=`◇ ${levelCrystals}/${levelTarget}`;$('#lifeLabel').textContent='♥ '.repeat(lives);$('#formLabel').textContent=`${forms[form].icon} ${form.toUpperCase()}`;}
+function showMenu(){state='menu';hud.hidden=true;mobile.hidden=true;overlay.hidden=false;panel.innerHTML=`<div class="logo"><span>SHAPE</span> SHIFTER</div><div class="subtitle">CRYSTAL QUEST · ENHANCED EDITION</div><p class="description">A world-fracturing adventure. Shift your form, master elemental powers and restore the crystal cores across eight vibrant realms.</p><div class="actions"><button class="btn primary" id="playBtn">START ADVENTURE</button><button class="btn alt" id="howBtn">HOW TO PLAY</button></div><div class="small">4 playable forms · 8 worlds · 4 special powers<br>Keyboard and touch controls · Best run: ${best} crystals</div>`;$('#playBtn').onclick=showSelect;$('#howBtn').onclick=showHow;}
+function showHow(){panel.innerHTML=`<div class="logo"><span>HOW TO</span> PLAY</div><p class="description">Move with A/D or ←/→. Jump with W, ↑ or Space. Collect glowing crystals, avoid red sentinels and find the portal at the end of each realm.</p><p class="description"><b>Shift forms:</b> 1 Human · 2 Bird · 3 Fish · 4 Rock<br><b>Power:</b> X or the POWER button. Each form has a unique ability. Switch forms to suit the terrain.</p><div class="actions"><button class="btn primary" id="backBtn">GOT IT</button></div>`;$('#backBtn').onclick=showMenu;}
+function showSelect(){panel.innerHTML=`<div class="logo"><span>CHOOSE</span> YOUR FORM</div><div class="subtitle">YOUR FIRST SHAPE · YOU CAN SHIFT ANYTIME</div><div class="character-grid" id="charGrid"></div><div class="actions"><button class="btn primary" id="beginBtn">ENTER THE REALMS</button><button class="btn alt" id="cancelBtn">BACK</button></div>`;let grid=$('#charGrid');Object.entries(forms).forEach(([name,f],i)=>{let b=document.createElement('button');b.className='choice'+(name===form?' selected':'');b.innerHTML=`<b>${f.icon}</b>${name}<br><small>${f.desc}</small>`;b.onclick=()=>{form=name;grid.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};grid.append(b)});$('#beginBtn').onclick=startGame;$('#cancelBtn').onclick=showMenu;}
+function showPause(){if(state!=='playing')return;state='paused';overlay.hidden=false;panel.innerHTML=`<div class="logo"><span>PAUSED</span></div><p class="description">Catch your breath, shifter. The realm is waiting.</p><div class="actions"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn alt" id="restartBtn">RESTART</button><button class="btn alt" id="menuBtn">MAIN MENU</button></div>`;$('#resumeBtn').onclick=()=>{state='playing';overlay.hidden=true};$('#restartBtn').onclick=startGame;$('#menuBtn').onclick=showMenu;}
+function showEnd(won){state='ended';best=Math.max(best,score);sfx(won?'win':'hurt');overlay.hidden=false;panel.innerHTML=`<div class="logo"><span>${won?'REALM RESTORED':'RUN ENDED'}</span></div><div class="subtitle">${won?'THE CRYSTAL CORE SHINES AGAIN':'THE SHADOWS CLAIM THIS ROUND'}</div><p class="description">${won?'You gathered the realm crystals and opened the way forward. Your next world awaits.':`You collected ${score} crystals. Every attempt makes you stronger — try a different shape or power.`}</p><div class="actions"><button class="btn primary" id="againBtn">${won&&world<7?'NEXT WORLD':'PLAY AGAIN'}</button><button class="btn alt" id="menuBtn">MAIN MENU</button></div>`;$('#againBtn').onclick=()=>{if(won&&world<7){world++;lives=Math.max(3,lives);buildLevel();state='playing';overlay.hidden=true;hud.hidden=false;mobile.hidden=false;updateHud();say(worlds[world].name+' unlocked!')}else startGame()};$('#menuBtn').onclick=showMenu;}
+function shift(n){let names=Object.keys(forms),f=names[n-1];if(!f)return;if(!unlocked.has(f)){say('Form not unlocked yet!');return}form=f;particle(player.x,player.y,forms[f].color,18);sfx('power');updateHud();say(f.toUpperCase()+' FORM');}
+function usePower(){if(state!=='playing'||powerTimer>0)return;powerTimer=155;sfx('power');particle(player.x,player.y,forms[form].color,25);
+ if(form==='Human'){player.vx=player.face*13;player.shield=25}
+ if(form==='Bird'){player.vy=-12;player.jumps=1}
+ if(form==='Fish'){player.vx=player.face*15;player.vy=-4}
+ if(form==='Rock'){player.shield=155;for(let h of hazards)if(Math.abs(h.x-player.x)<125)h.dead=true}
+ say(powers[form]+'!');}
+function hurt(){if(invuln>0||player.shield>0)return;lives--;invuln=100;sfx('hurt');particle(player.x,player.y,'#ff577e',20);player.x=Math.max(60,player.x-55);player.vy=-6;updateHud();if(lives<=0)showEnd(false);else say('Ouch! Watch out for sentinels.');}
+function nextLevel(){sfx('win');if(world===7){showEnd(true);return}showEnd(true);}
+function update(){
+ tick++;if(state==='playing'){
+  let left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right,jump=keys.ArrowUp||keys.w||keys[' ']||touch.jump;
+  let f=forms[form],speed=f.speed;if(form==='Fish'&&worlds[world].type==='marsh')speed*=1.5;
+  if(left){player.vx-=.65;player.face=-1}if(right){player.vx+=.65;player.face=1}if(!left&&!right)player.vx*=.82;player.vx=clamp(player.vx,-speed*1.8,speed*1.8);
+  if(jump&&!player.jumpLock&&(player.ground||player.jumps<(form==='Bird'?2:1))){player.vy=-f.jump;player.ground=false;player.jumps++;player.jumpLock=true;sfx('jump');particle(player.x,player.y+12,f.color,7)}
+  if(!jump)player.jumpLock=false;
+  player.vy+=form==='Bird'&&jump?.18:.48;player.vy=clamp(player.vy,-14,10);
+  player.x=clamp(player.x+player.vx,12,3850);let oldY=player.y;player.y+=player.vy;player.ground=false;
+  for(let p of platforms){if(player.x+13>p.x&&player.x-13<p.x+p.w&&oldY+15<=p.y+5&&player.y+15>=p.y&&player.vy>=0){player.y=p.y-15;player.vy=0;player.ground=true;player.jumps=0}}
+  if(player.y>660){hurt();player.y=460;player.vy=0}
+  for(let h of hazards){if(h.dead)continue;h.x+=Math.sin(tick*.025+h.phase)*.8;h.y=h.base+Math.sin(tick*.045+h.phase)*34;if(Math.hypot(player.x-h.x,player.y-h.y)<h.r+13)hurt()}
+  for(let c of crystals){if(!c.got){c.phase+=.05;if(Math.hypot(player.x-c.x,player.y-c.y)<25){c.got=true;levelCrystals++;score++;sfx('collect');particle(c.x,c.y,'#ff80e5',14);updateHud();if(levelCrystals>=levelTarget){say('All crystals found! Reach the portal →')}}}}
+  powerTimer=Math.max(0,powerTimer-1);invuln=Math.max(0,invuln-1);
+  if(player.x>3740&&levelCrystals>=levelTarget)nextLevel();
+  cam=clamp(player.x-330,0,2940);
+ }
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy+=.05;p.life--});particles=particles.filter(p=>p.life>0);
+ if(toastTimer>0){toastTimer--;if(!toastTimer)$('#toast').classList.remove('show')}
+}
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawBackground(){
+ let w=worlds[world],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,w.sky[0]);g.addColorStop(1,w.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<90;i++){let x=((i*137+tick*.15*(i%3+1))%W),y=(i*79)%H;ctx.globalAlpha=.25+(i%4)*.12;ctx.fillStyle=i%3?'#fff':w.accent;ctx.beginPath();ctx.arc(x,y,i%5===0?2:1,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle='#ffffff0d';for(let i=0;i<7;i++){let x=(i*190-cam*.22)%1100;ctx.beginPath();ctx.ellipse(x,270+(i%3)*28,110,45,0,0,7);ctx.fill()}
+}
+function draw(){
+ drawBackground();let w=worlds[world];
+ // distant realm silhouettes
+ ctx.fillStyle='#07132655';for(let i=0;i<12;i++){let x=(i*115-cam*.42)%1100;ctx.beginPath();ctx.moveTo(x,530);ctx.lineTo(x+35,300+(i%4)*35);ctx.lineTo(x+90,530);ctx.fill()}
+ for(let d of decor){let x=d.x-cam*.7;if(x<0||x>W)continue;ctx.globalAlpha=d.a;ctx.fillStyle=w.accent;ctx.beginPath();ctx.arc(x,d.y,d.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ for(let p of platforms){let x=p.x-cam;if(x+p.w<0||x>W)continue;let gr=ctx.createLinearGradient(0,p.y,0,p.y+p.h);gr.addColorStop(0,w.accent);gr.addColorStop(.18,w.ground);gr.addColorStop(1,'#11172e');ctx.fillStyle=gr;roundedRect(x,p.y,p.w,p.h,7);ctx.fill();ctx.strokeStyle=w.accent+'99';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffffff22';ctx.fillRect(x+7,p.y+5,Math.max(0,p.w-14),3)}
+ for(let c of crystals){if(c.got)continue;let x=c.x-cam,y=c.y+Math.sin(c.phase)*5;if(x< -30||x>W+30)continue;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(c.phase)*.2);ctx.shadowBlur=18;ctx.shadowColor='#ff67dd';ctx.fillStyle='#ff78e5';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,0);ctx.lineTo(0,14);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.75;ctx.fillRect(-2,-8,3,7);ctx.restore()}
+ for(let h of hazards){if(h.dead)continue;let x=h.x-cam;if(x< -30||x>W+30)continue;ctx.save();ctx.translate(x,h.y);ctx.rotate(tick*.035);ctx.shadowBlur=14;ctx.shadowColor=w.hazard;ctx.fillStyle=w.hazard;ctx.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4,r=i%2?8:15;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();ctx.restore()}
+ // portal at finish
+ let px=3780-cam;ctx.save();ctx.translate(px,458);ctx.shadowBlur=30;ctx.shadowColor=w.accent;ctx.strokeStyle=w.accent;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,25+Math.sin(tick*.06)*3,55,0,0,7);ctx.stroke();ctx.fillStyle=w.accent+'22';ctx.beginPath();ctx.ellipse(0,0,20,49,0,0,7);ctx.fill();ctx.restore();
+ // player aura and character
+ let x=player.x-cam,y=player.y;ctx.save();if(invuln>0&&tick%8<4)ctx.globalAlpha=.35;ctx.translate(x,y);if(player.shield>0||powerTimer>0){ctx.strokeStyle=forms[form].color;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25+Math.sin(tick*.2)*3,0,7);ctx.stroke()}ctx.globalAlpha=1;ctx.shadowBlur=16;ctx.shadowColor=forms[form].color;ctx.fillStyle=forms[form].color;
+ let bob=Math.sin(tick*.15)*2;
+ if(form==='Human'){ctx.beginPath();ctx.arc(0,-8+bob,9,0,7);ctx.fill();roundedRect(-6,2+bob,12,19,5);ctx.fill();ctx.strokeStyle=forms[form].color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-3,16);ctx.lineTo(-9,26);ctx.moveTo(3,16);ctx.lineTo(9,26);ctx.stroke()}
+ if(form==='Bird'){ctx.beginPath();ctx.ellipse(0,0,14,9,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(-22,-15-Math.sin(tick*.3)*7);ctx.lineTo(-10,5);ctx.fill();ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(23,-6);ctx.lineTo(17,5);ctx.fill()}
+ if(form==='Fish'){ctx.beginPath();ctx.ellipse(0,0,16,10,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(-27,-10-Math.sin(tick*.2)*4);ctx.lineTo(-27,10);ctx.fill();ctx.fillStyle='#142348';ctx.beginPath();ctx.arc(8,-3,2,0,7);ctx.fill()}
+ if(form==='Rock'){ctx.beginPath();ctx.moveTo(-15,-8);ctx.lineTo(-8,-17);ctx.lineTo(10,-14);ctx.lineTo(17,1);ctx.lineTo(8,15);ctx.lineTo(-12,13);ctx.closePath();ctx.fill()}
+ if(form==='Flame'){ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(22,2,9,15);ctx.quadraticCurveTo(3,25,-10,15);ctx.quadraticCurveTo(-24,2,0,-20);ctx.fill();ctx.fillStyle='#fff1a8';ctx.beginPath();ctx.ellipse(0,8,5,9,0,0,7);ctx.fill()}
+ if(form==='Ghost'){ctx.beginPath();ctx.arc(0,-4,14,Math.PI,0);ctx.lineTo(14,14);ctx.lineTo(7,9);ctx.lineTo(0,15);ctx.lineTo(-7,9);ctx.lineTo(-14,14);ctx.closePath();ctx.fill();ctx.fillStyle='#24204c';ctx.fillRect(-7,-5,3,4);ctx.fillRect(4,-5,3,4)}
+ ctx.restore();
+ for(let p of particles){ctx.globalAlpha=p.life/p.max;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x-cam,p.y,p.size,0,7);ctx.fill()}ctx.globalAlpha=1;
+ // bottom progress strip and objective
+ ctx.fillStyle='#070b1dcc';ctx.fillRect(0,H-34,W,34);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='left';ctx.fillText(`${forms[form].icon} ${form.toUpperCase()}  ·  ${powers[form]} [X]`,14,H-13);ctx.textAlign='right';ctx.fillText(levelCrystals>=levelTarget?'PORTAL OPEN — REACH THE GLOWING GATE':'FIND ALL CRYSTALS TO OPEN THE PORTAL',W-14,H-13);
+}
+function frame(){update();if(state==='playing'||state==='paused')draw();else{tick++;drawMenuBg()}requestAnimationFrame(frame)}
+function drawMenuBg(){drawBackground();ctx.globalAlpha=.5;for(let i=0;i<8;i++){let x=90+i*115,y=310+Math.sin(tick*.025+i)*40;ctx.fillStyle=worlds[0].accent;ctx.shadowBlur=20;ctx.shadowColor=worlds[0].accent;ctx.beginPath();ctx.arc(x,y,7+i%3*3,0,7);ctx.fill()}ctx.globalAlpha=1}
+window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowLeft','ArrowRight','ArrowUp',' ','ArrowDown'].includes(e.key))e.preventDefault();if(state==='playing'){keys[k]=true;if('1234'.includes(k))shift(+k);if(k==='x'||k==='X')usePower();if(k==='Escape'||k==='p')showPause()}});
+window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+document.querySelectorAll('[data-hold]').forEach(b=>{let k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false))});
+document.querySelector('[data-action="power"]').addEventListener('pointerdown',e=>{e.preventDefault();usePower()});
+document.querySelector('[data-action="shift"]').addEventListener('pointerdown',e=>{e.preventDefault();let names=Object.keys(forms),i=names.indexOf(form);for(let n=1;n<=names.length;n++){let f=names[(i+n)%names.length];if(unlocked.has(f)){form=f;updateHud();say(f+' FORM');break}}});
+$('#playBtn').onclick=showSelect;$('#howBtn').onclick=showHow;$('#pauseBtn').onclick=showPause;
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'♫':'♪';if(soundOn)audioInit()};
+showMenu();music();frame();
+})();
+</script>
+</body>
+</html>
